@@ -352,13 +352,25 @@ function Base.print(io::IO, zt::ZonedTimestamp{P,Z}) where {P,Z}
     lt = off === nothing ? nothing : shift(zt.utc, off, Int64(1))
     if lt === nothing
         # "Z" marks a UTC time whose local offset is unknown
-        print(io, zt.utc, "Z[", Z, "]")
+        print(io, zt.utc)
+        write(io, "Z[")
+        write(io, String(Z))
+        write(io, UInt8(']'))
     else
-        print(io, lt, off < 0 ? '-' : '+')
-        h, m, s = abs(off) ÷ 3600, abs(off) ÷ 60 % 60, abs(off) % 60
-        print(io, h < 10 ? "0" : "", h, m < 10 ? ":0" : ":", m)
-        s == 0 || print(io, s < 10 ? ":0" : ":", s)
-        print(io, '[', Z, ']')
+        print(io, lt)
+        write(io, off < 0 ? UInt8('-') : UInt8('+'))
+        a = abs(off)
+        h, m, s = a ÷ 3600, a ÷ 60 % 60, a % 60
+        _write_two_digits(io, h)
+        write(io, UInt8(':'))
+        _write_two_digits(io, m)
+        if s != 0
+            write(io, UInt8(':'))
+            _write_two_digits(io, s)
+        end
+        write(io, UInt8('['))
+        write(io, String(Z))
+        write(io, UInt8(']'))
     end
     return nothing
 end

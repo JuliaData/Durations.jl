@@ -368,6 +368,11 @@ end
     @test string(Timestamp(2026, 8, 31)) == "2026-08-31T00:00:00"
     @test string(Timestamp(2026, 8, 31, 1, 2, 3, 500)) == "2026-08-31T01:02:03.5"
     @test string(Timestamp(2026, 8, 31, 1, 2, 3, 0, 0, 5)) == "2026-08-31T01:02:03.000000005"
+    @test string(Timestamp{Microsecond}(0, 1, 2, 3, 4, 5)) == "0000-01-02T03:04:05"
+    @test string(Timestamp{Microsecond}(5, 1, 2, 3, 4, 5, 0, 40)) == "0005-01-02T03:04:05.00004"
+    @test string(Timestamp{Microsecond}(-5, 1, 2, 3, 4, 5)) == "-0005-01-02T03:04:05"
+    @test string(Timestamp{Microsecond}(-12345, 1, 2, 3, 4, 5)) == "-12345-01-02T03:04:05"
+    @test string(Timestamp{Microsecond}(12345, 1, 2, 3, 4, 5)) == "12345-01-02T03:04:05"
     @test Timestamp("2026-08-31T01:02:03.5") == Timestamp(2026, 8, 31, 1, 2, 3, 500)
     @test Timestamp("2026-08-31T13:45:30") == Timestamp(2026, 8, 31, 13, 45, 30)
     @test Timestamp("2026-08-31") == Timestamp(2026, 8, 31)

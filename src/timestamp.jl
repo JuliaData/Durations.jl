@@ -807,16 +807,51 @@ pattern given in the `DateFormat` object, or `ISOTimestampFormat` if omitted.
 """
 Timestamp{P}(dt::AbstractString, df::DateFormat=ISOTimestampFormat) where {P} = parse(Timestamp{P}, dt, df)
 
-const PRINT_FORMAT = DateFormat("YYYY-mm-dd\\THH:MM:SS")
-const PRINT_FORMAT_FRACTION = DateFormat("YYYY-mm-dd\\THH:MM:SS.n")
-
-function Base.print(io::IO, dt::Timestamp)
-    str = if subsecond_nanoseconds(dt) == 0
-        Dates.format(dt, PRINT_FORMAT, 19)
-    else
-        Dates.format(dt, PRINT_FORMAT_FRACTION, 29)
+function _write_year(io::IO, y::Int64)
+    if y < 0
+        write(io, UInt8('-'))
+        y = -y
     end
-    print(io, str)
+    if y < 10_000
+        d1, r1 = divrem(y, 1000)
+        d2, r2 = divrem(r1, 100)
+        d3, d4 = divrem(r2, 10)
+        write(io, UInt8('0') + UInt8(d1))
+        write(io, UInt8('0') + UInt8(d2))
+        write(io, UInt8('0') + UInt8(d3))
+        write(io, UInt8('0') + UInt8(d4))
+    else
+        print(io, y)
+    end
+    return nothing
+end
+
+# Print ISO 8601 directly to `io` without Dates.DateFormat: avoids intermediate
+# allocations and keeps `print`/`string` statically verifiable under `juliac --trim=safe`.
+function Base.print(io::IO, dt::Timestamp)
+    y, m, d = yearmonthday(dt)
+    _write_year(io, Int64(y))
+    write(io, UInt8('-'))
+    _write_two_digits(io, m)
+    write(io, UInt8('-'))
+    _write_two_digits(io, d)
+    write(io, UInt8('T'))
+    _write_two_digits(io, hour(dt))
+    write(io, UInt8(':'))
+    _write_two_digits(io, minute(dt))
+    write(io, UInt8(':'))
+    _write_two_digits(io, second(dt))
+    ns = subsecond_nanoseconds(dt)
+    if ns > 0
+        write(io, UInt8('.'))
+        scale = Int64(100_000_000)
+        rem_ns = ns
+        while rem_ns > 0
+            q, rem_ns = divrem(rem_ns, scale)
+            write(io, UInt8('0') + UInt8(q))
+            scale ÷= 10
+        end
+    end
     return nothing
 end
 
