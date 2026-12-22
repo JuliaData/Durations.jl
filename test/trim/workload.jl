@@ -76,6 +76,13 @@ function (@main)(args::Vector{String})::Cint
     Z(string("2026-03-08T09:00:00.25-07:0", n)) == Z(T(2026, 3, 8, 16, 0, 0, 250), UTC) || return 46
     Timestamp(Z(string("2026-03-08 09:00:0", n, "-07"), SPACE), UTC) == T(2026, 3, 8, 16) || return 47
     Z(string("2026-03-08T16:00:0", n)) == Z(T(2026, 3, 8, 16), UTC) || return 48
+    # direct ISO printing without Dates.DateFormat must also stay trim-safe
+    string(ts) == "2026-08-31T13:45:30.123456789" || return 49
+    string(T(2026, 8, 31, 0, 0, 0)) == "2026-08-31T00:00:00" || return 50
+    string(T(2026, 8, 31, 1, 2, 3, 0, 40)) == "2026-08-31T01:02:03.00004" || return 51
+    string(T(-5, 1, 2, 3, 4, 5)) == "-0005-01-02T03:04:05" || return 52
+    string(zt) == "2026-03-08T16:00:00.000000005+07:00[+07:00]" || return 53
+    string(U(zt)) == "2026-03-08T09:00:00.000000005+00:00[UTC]" || return 54
     Core.println("trim workload passed")
     return 0
 end

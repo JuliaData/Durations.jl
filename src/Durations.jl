@@ -116,6 +116,13 @@ end
 
 Base.convert(::Type{Dates.CompoundPeriod}, x::Duration) = Dates.CompoundPeriod(x)
 
+@inline function _write_two_digits(io::IO, n::Integer)
+    d1, d2 = divrem(n, 10)
+    write(io, UInt8('0') + UInt8(d1))
+    write(io, UInt8('0') + UInt8(d2))
+    return nothing
+end
+
 # `Timestamp{P}`: use the Dates stdlib definition when it exists (Julia 1.14
 # and later, JuliaLang/julia#62994), otherwise provide a compatible one.
 """
